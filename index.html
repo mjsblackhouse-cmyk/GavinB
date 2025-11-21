@@ -1,0 +1,1500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Coaching Canvas - Gavin Bell Leadership Development</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!--
+    ========================================================================
+    COACHING CANVAS - GAVIN BELL (WEST COAST EAGLES)
+    ========================================================================
+    Instructions for Use
+    ------------------------------------------------------------------------
+    - Save this file as: coaching_canvas.html
+    - Open directly in a modern browser (Chrome, Edge, Firefox, Safari)
+    - All data is stored locally in your browser via localStorage.
+      No data is sent anywhere.
+    - You can:
+        * Click any highlighted field (with subtle yellow background) to edit.
+        * Click outside the field or press Enter to save the change.
+        * Press Esc while editing to cancel the change.
+        * Use the top navigation to jump between sections.
+        * Use the Search box (top-right) to filter log entries.
+        * Use the buttons at the bottom to:
+            - Save All Changes (manual save)
+            - Export Data (downloads JSON backup)
+            - Import Data (select a previously exported JSON)
+            - Print Canvas (print or save as PDF)
+    - Data auto-saves when you finish editing a field.
+    - If you delete browser data or use another browser/device, data will not
+      follow you unless you Export and then Import the JSON backup.
+
+    Key Concepts
+    ------------------------------------------------------------------------
+    - Metadata (project status, stage, month, last updated)
+    - Focus Areas (confidence, role clarity, relationships, teams, culture)
+    - Stakeholder Map
+    - Coaching Journey Timeline
+    - Success Metrics Dashboard
+    - Insights & Patterns (Breakthroughs, Challenges, Adjustments)
+    - Current Focus & Next Actions (Kanban-style)
+    - Stakeholder Feedback Log
+    - Coaching Session Log
+    - Resources & References
+    - Reflection & Learning
+
+    Tech Notes
+    ------------------------------------------------------------------------
+    - Single self-contained HTML file.
+    - No external libraries (pure HTML/CSS/JS).
+    - Uses semantic HTML5 elements.
+    - Uses CSS Grid & Flexbox, responsive & print-friendly.
+    - Uses localStorage if available; otherwise operates in memory only.
+
+    ========================================================================
+    -->
+
+    <style>
+        :root {
+            --navy: #003366;
+            --gold: #FFCC00;
+            --grey-dark: #333333;
+            --grey-medium: #666666;
+            --grey-border: #CCCCCC;
+            --grey-light: #F5F5F5;
+            --white: #FFFFFF;
+            --success-green: #4CAF50;
+            --warning-amber: #FF9800;
+            --alert-red: #F44336;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+            color: var(--grey-dark);
+            background-color: #fafafa;
+        }
+
+        body {
+            line-height: 1.6;
+        }
+
+        h1, h2, h3, h4 {
+            margin-top: 0;
+            color: var(--navy);
+        }
+
+        h1 { font-size: 24px; }
+        h2 { font-size: 20px; }
+        h3 { font-size: 16px; }
+        h4 { font-size: 14px; }
+
+        p, li, span, div {
+            font-size: 14px;
+        }
+
+        a {
+            color: var(--navy);
+        }
+
+        /* Sticky Navigation Bar */
+
+        #main-nav {
+            position: sticky;
+            top: 0;
+            z-index: 999;
+            background-color: var(--navy);
+            color: var(--white);
+            padding: 8px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        #main-nav .nav-title {
+            font-weight: bold;
+            margin-right: 24px;
+            white-space: nowrap;
+        }
+
+        #main-nav a {
+            color: var(--white);
+            text-decoration: none;
+            font-size: 13px;
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+
+        #main-nav a:hover,
+        #main-nav a.active-nav {
+            background-color: rgba(255, 255, 255, 0.18);
+        }
+
+        #main-nav .spacer {
+            flex: 1;
+        }
+
+        #global-search {
+            padding: 4px 8px;
+            border-radius: 4px;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            font-size: 13px;
+            min-width: 180px;
+        }
+
+        #nav-status {
+            font-size: 11px;
+            opacity: 0.85;
+        }
+
+        /* Layout */
+
+        main {
+            padding: 16px;
+            max-width: 1200px;
+            margin: 0 auto 72px auto;
+        }
+
+        section {
+            margin-bottom: 24px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            gap: 8px;
+        }
+
+        .section-header h2 {
+            margin-bottom: 0;
+        }
+
+        .section-subtitle {
+            font-size: 12px;
+            color: var(--grey-medium);
+        }
+
+        /* Cards, Containers */
+
+        .card {
+            background-color: var(--white);
+            border-radius: 8px;
+            padding: 16px 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            border: 1px solid var(--grey-border);
+            margin-bottom: 12px;
+        }
+
+        .card:hover {
+            box-shadow: 0 3px 8px rgba(0,0,0,0.12);
+        }
+
+        .card-title {
+            font-weight: bold;
+            font-size: 15px;
+            color: var(--navy);
+            margin-bottom: 4px;
+        }
+
+        .card-subtitle {
+            font-size: 12px;
+            color: var(--grey-medium);
+            margin-bottom: 8px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        @media (max-width: 900px) {
+            .grid-3, .grid-4 {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 700px) {
+            .grid-2, .grid-3, .grid-4 {
+                grid-template-columns: minmax(0,1fr);
+            }
+
+            #main-nav {
+                flex-wrap: wrap;
+            }
+
+            #main-nav .nav-title {
+                margin-bottom: 4px;
+            }
+        }
+
+        /* Editable Fields */
+
+        .editable {
+            background-color: rgba(255, 204, 0, 0.12);
+            padding: 1px 2px;
+            border-radius: 3px;
+            cursor: text;
+            transition: box-shadow 0.15s ease, background-color 0.15s ease;
+        }
+
+        .editable:hover {
+            box-shadow: 0 0 0 1px rgba(255, 204, 0, 0.7);
+        }
+
+        .editable.editing {
+            outline: none;
+            box-shadow: 0 0 0 2px var(--gold);
+            background-color: #fffbe6;
+        }
+
+        .editable[contenteditable="true"] {
+            min-width: 16px;
+        }
+
+        .editable.numeric {
+            display: inline-block;
+            min-width: 24px;
+            text-align: right;
+        }
+
+        /* Header / Engagement Overview */
+
+        header#engagement-overview {
+            background: linear-gradient(135deg, var(--navy), #001a33);
+            color: var(--white);
+            padding: 20px 16px 18px 16px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+        }
+
+        header#engagement-overview .top-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            align-items: flex-start;
+            justify-content: space-between;
+        }
+
+        header#engagement-overview .overview-main {
+            max-width: 70%;
+            min-width: 260px;
+        }
+
+        header#engagement-overview h1 {
+            color: #ffffff;
+            margin-bottom: 4px;
+        }
+
+        header#engagement-overview .client-meta {
+            font-size: 13px;
+        }
+
+        header#engagement-overview .meta-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-top: 8px;
+            font-size: 13px;
+        }
+
+        header#engagement-overview .meta-label {
+            font-weight: 600;
+        }
+
+        header#engagement-overview .header-side {
+            min-width: 220px;
+            max-width: 280px;
+        }
+
+        .timeline-progress {
+            margin-top: 8px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            background-color: rgba(255,255,255,0.15);
+            border-radius: 12px;
+            overflow: hidden;
+            height: 18px;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0;
+            border-radius: 12px;
+            background: linear-gradient(90deg, var(--gold), #ffe580);
+            transition: width 0.25s ease;
+        }
+
+        .progress-label {
+            margin-top: 4px;
+            font-size: 11px;
+            opacity: 0.9;
+        }
+
+        header#engagement-overview .meta-small {
+            font-size: 11px;
+            opacity: 0.9;
+        }
+
+        /* Status Indicators */
+
+        .status-dot {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 4px;
+            vertical-align: middle;
+        }
+
+        .status-green { background-color: var(--success-green); }
+        .status-amber { background-color: var(--warning-amber); }
+        .status-red { background-color: var(--alert-red); }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            background-color: rgba(255,255,255,0.9);
+            color: var(--navy);
+        }
+
+        /* Collapsible sections */
+
+        .collapsible {
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .collapsible-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            font-weight: bold;
+            color: var(--navy);
+            font-size: 14px;
+        }
+
+        .collapsible-header span.toggle-icon {
+            font-size: 12px;
+            margin-left: 4px;
+        }
+
+        .collapsible-content {
+            margin-top: 8px;
+        }
+
+        .collapsible.collapsed .collapsible-content {
+            display: none;
+        }
+
+        .collapsible.collapsed .toggle-icon {
+            transform: rotate(-90deg);
+        }
+
+        /* Metrics */
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 16px;
+        }
+
+        .metric-card {
+            background-color: var(--white);
+            border-radius: 8px;
+            padding: 12px 14px;
+            border: 1px solid var(--grey-border);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+        }
+
+        .metric-title {
+            font-weight: bold;
+            font-size: 14px;
+            color: var(--navy);
+            margin-bottom: 4px;
+        }
+
+        .metric-meta {
+            font-size: 11px;
+            color: var(--grey-medium);
+            margin-bottom: 8px;
+        }
+
+        .metric-body-row {
+            font-size: 13px;
+            margin-bottom: 3px;
+        }
+
+        .metric-progress-container {
+            margin-top: 8px;
+        }
+
+        .metric-progress-bar {
+            background-color: var(--grey-light);
+            border-radius: 12px;
+            height: 18px;
+            overflow: hidden;
+        }
+
+        .metric-progress-fill {
+            height: 100%;
+            width: 0;
+            border-radius: 12px;
+            background: linear-gradient(90deg, var(--navy), var(--gold));
+            transition: width 0.25s ease;
+        }
+
+        .metric-progress-label {
+            margin-top: 3px;
+            font-size: 11px;
+            color: var(--grey-medium);
+        }
+
+        .metric-progress-fill.low {
+            background-color: var(--alert-red);
+            background-image: none;
+        }
+
+        .metric-progress-fill.medium {
+            background-color: var(--warning-amber);
+            background-image: none;
+        }
+
+        .metric-progress-fill.high {
+            background-color: var(--success-green);
+            background-image: none;
+        }
+
+        /* Lists & Tables */
+
+        .simple-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        .simple-table th,
+        .simple-table td {
+            padding: 4px 6px;
+            border: 1px solid var(--grey-border);
+            vertical-align: top;
+        }
+
+        .simple-table thead {
+            background-color: var(--grey-light);
+        }
+
+        .simple-table tbody tr:nth-child(even) {
+            background-color: #fafafa;
+        }
+
+        .simple-table tbody tr:hover {
+            background-color: #f0f7ff;
+        }
+
+        .pill {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-size: 11px;
+            background-color: var(--grey-light);
+            color: var(--grey-medium);
+        }
+
+        /* Timeline */
+
+        #timeline .stage-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0,1fr));
+            gap: 16px;
+            overflow-x: auto;
+        }
+
+        @media (max-width: 1000px) {
+            #timeline .stage-grid {
+                grid-template-columns: repeat(2, minmax(0,1fr));
+            }
+        }
+
+        @media (max-width: 700px) {
+            #timeline .stage-grid {
+                grid-template-columns: minmax(0,1fr);
+            }
+        }
+
+        .stage-card .milestones {
+            margin-top: 6px;
+            padding-left: 18px;
+        }
+
+        .stage-status-pill {
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 12px;
+            background-color: var(--grey-light);
+            display: inline-block;
+        }
+
+        /* Insights & Logs */
+
+        .chips-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 4px;
+            margin-bottom: 8px;
+        }
+
+        .chip {
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 12px;
+            background-color: var(--grey-light);
+            color: var(--grey-medium);
+        }
+
+        .chip.breakthrough {
+            background-color: rgba(76,175,80,0.11);
+            color: var(--success-green);
+        }
+
+        .chip.challenge {
+            background-color: rgba(255,152,0,0.12);
+            color: var(--warning-amber);
+        }
+
+        .chip.adjustment {
+            background-color: rgba(33,150,243,0.12);
+            color: #1976d2;
+        }
+
+        .log-list {
+            list-style: none;
+            padding-left: 0;
+            margin: 6px 0 0 0;
+        }
+
+        .log-list li {
+            padding: 4px 0;
+            border-bottom: 1px dashed #e0e0e0;
+            font-size: 13px;
+        }
+
+        .log-list li:last-child {
+            border-bottom: none;
+        }
+
+        .log-date {
+            font-weight: 600;
+            margin-right: 6px;
+        }
+
+        .log-entry-type {
+            font-size: 11px;
+            text-transform: uppercase;
+            margin-right: 6px;
+        }
+
+        .delete-entry {
+            font-size: 12px;
+            color: var(--alert-red);
+            cursor: pointer;
+            margin-left: 6px;
+        }
+
+        .delete-entry:hover {
+            text-decoration: underline;
+        }
+
+        .add-entry-btn {
+            font-size: 12px;
+            padding: 4px 8px;
+            border-radius: 12px;
+            border: 1px solid var(--navy);
+            background-color: var(--white);
+            color: var(--navy);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 6px;
+        }
+
+        .add-entry-btn:hover {
+            background-color: #e6f0ff;
+        }
+
+        /* Kanban */
+
+        .kanban-board {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0,1fr));
+            gap: 16px;
+        }
+
+        .kanban-column {
+            background-color: var(--white);
+            border-radius: 8px;
+            padding: 10px 12px;
+            border: 1px solid var(--grey-border);
+            min-height: 120px;
+        }
+
+        .kanban-column-title {
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 6px;
+            color: var(--navy);
+        }
+
+        .kanban-item {
+            font-size: 13px;
+            padding: 6px 8px;
+            border-radius: 6px;
+            border: 1px solid #e0e0e0;
+            background-color: #fafafa;
+            margin-bottom: 6px;
+        }
+
+        .kanban-item .meta {
+            font-size: 11px;
+            color: var(--grey-medium);
+            margin-top: 2px;
+        }
+
+        /* Footer & Buttons */
+
+        footer {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ffffff;
+            border-top: 1px solid var(--grey-border);
+            padding: 6px 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 900;
+        }
+
+        footer button {
+            font-size: 12px;
+            padding: 5px 10px;
+            border-radius: 4px;
+            border: 1px solid var(--navy);
+            background-color: var(--navy);
+            color: #ffffff;
+            cursor: pointer;
+        }
+
+        footer button.secondary-btn {
+            background-color: #ffffff;
+            color: var(--navy);
+        }
+
+        footer button:hover {
+            opacity: 0.9;
+        }
+
+        #last-saved {
+            font-size: 11px;
+            color: var(--grey-medium);
+            margin-left: 8px;
+        }
+
+        #storage-warning {
+            font-size: 11px;
+            color: var(--alert-red);
+            margin-left: auto;
+        }
+
+        #back-to-top {
+            position: fixed;
+            bottom: 60px;
+            right: 16px;
+            padding: 6px 10px;
+            border-radius: 50%;
+            border: 1px solid var(--navy);
+            background-color: var(--gold);
+            cursor: pointer;
+            font-size: 16px;
+            display: none;
+            z-index: 850;
+        }
+
+        /* Toast */
+
+        #toast {
+            position: fixed;
+            bottom: 90px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #323232;
+            color: #ffffff;
+            padding: 6px 12px;
+            border-radius: 16px;
+            font-size: 12px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+            z-index: 950;
+        }
+
+        #toast.show {
+            opacity: 0.95;
+        }
+
+        /* Search filtering */
+
+        .search-hidden {
+            display: none !important;
+        }
+
+        .search-highlight {
+            background-color: #fff59d;
+        }
+
+        /* Print Styles */
+
+        @media print {
+            #main-nav,
+            footer,
+            #back-to-top,
+            #toast {
+                display: none !important;
+            }
+
+            body {
+                background-color: #ffffff;
+            }
+
+            header#engagement-overview {
+                box-shadow: none;
+                margin-bottom: 12px;
+            }
+
+            .card,
+            .metric-card,
+            .kanban-column {
+                box-shadow: none;
+            }
+
+            .collapsible-content {
+                display: block !important;
+            }
+
+            a::after {
+                content: "";
+            }
+        }
+    </style>
+</head>
+<body>
+<nav id="main-nav" aria-label="Section navigation">
+    <span class="nav-title">Gavin Bell Coaching Canvas</span>
+    <a href="#engagement-overview">Overview</a>
+    <a href="#focus-areas">Focus Areas</a>
+    <a href="#stakeholder-map">Stakeholders</a>
+    <a href="#timeline">Timeline</a>
+    <a href="#metrics">Metrics</a>
+    <a href="#insights">Insights</a>
+    <a href="#current-focus">Actions</a>
+    <a href="#stakeholder-feedback">Feedback</a>
+    <a href="#session-log">Sessions</a>
+    <a href="#resources">Resources</a>
+    <a href="#reflection">Reflection</a>
+    <span class="spacer"></span>
+    <input id="global-search" type="search" placeholder="Search logs & insights…" aria-label="Search entries">
+    <span id="nav-status"></span>
+</nav>
+
+<header id="engagement-overview">
+    <div class="top-row">
+        <div class="overview-main">
+            <h1>Leadership Coaching – Gavin Bell</h1>
+            <div class="client-meta">
+                <div><strong>Client:</strong> Gavin Bell – Football Manager, Men's Program</div>
+                <div><strong>Organisation:</strong> West Coast Eagles Football Department</div>
+                <div><strong>Coach:</strong> Michael Smith</div>
+                <div><strong>Coaching Period:</strong> November 2025 – October 2026 (11 months)</div>
+            </div>
+            <div class="meta-row" style="margin-top:10px;">
+                <div>
+                    <span class="meta-label">Project Status:</span>
+                    <span class="editable" data-key="metadata.projectStatus" data-updateable="true"></span>
+                </div>
+                <div>
+                    <span class="meta-label">Current Stage:</span>
+                    <span class="editable numeric" data-key="metadata.currentStage" data-updateable="true"></span>
+                </div>
+                <div>
+                    <span class="meta-label">Current Month:</span>
+                    <span class="editable numeric" data-key="metadata.currentMonth" data-updateable="true"></span> of 11
+                </div>
+            </div>
+            <div class="meta-row" style="margin-top:6px;">
+                <div>
+                    <span class="meta-label">Last Updated:</span>
+                    <span id="last-updated-display" class="meta-small"></span>
+                </div>
+            </div>
+        </div>
+        <div class="header-side">
+            <div class="timeline-progress">
+                <div style="font-size:12px;margin-bottom:2px;">Overall Timeline Progress</div>
+                <div class="progress-bar" aria-label="Overall timeline progress">
+                    <div id="overall-progress-fill" class="progress-fill"></div>
+                </div>
+                <div id="overall-progress-label" class="progress-label"></div>
+            </div>
+            <div style="margin-top:10px;font-size:12px;">
+                <div><strong>Purpose:</strong> Accelerated role confidence, clarity, and leadership impact.</div>
+                <div><strong>Current Focus:</strong>
+                    <span class="editable" data-key="metadata.currentFocus" data-updateable="true"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<main>
+    <!-- SECTION 2: COACHING FOCUS AREAS -->
+    <section id="focus-areas">
+        <div class="section-header">
+            <h2>Coaching Focus Areas</h2>
+            <div class="section-subtitle">Core focus domains – confidence, clarity, relationships, teams, culture</div>
+        </div>
+        <div class="grid-3">
+            <!-- Card 1: Confidence -->
+            <article class="card">
+                <div class="card-title">1. Individual Leadership Confidence</div>
+                <div class="card-subtitle">From approval-seeking to quiet, grounded authority.</div>
+                <p><strong>Current State (summary):</strong>
+                    <span class="editable" data-key="focusAreas.confidence.currentState" data-updateable="true"></span>
+                </p>
+                <ul>
+                    <li>Initial assessment: approval-seeking on 7/10 decisions.</li>
+                    <li>Confidence deficit stemming from organisational trauma.</li>
+                    <li>Struggle with independent decision-making.</li>
+                </ul>
+                <p><strong>Target State:</strong></p>
+                <ul>
+                    <li>Independent decision-making on 7/10 decisions.</li>
+                    <li>Quiet confidence in operational domain.</li>
+                    <li>Bringing proposals not questions.</li>
+                </ul>
+                <div class="metric-progress-container">
+                    <div class="metric-progress-bar" aria-label="Confidence focus progress">
+                        <div class="metric-progress-fill" id="fa-confidence-progress-fill"></div>
+                    </div>
+                    <div class="metric-progress-label" id="fa-confidence-progress-label"></div>
+                </div>
+                <p style="margin-top:6px;"><strong>Key Observations:</strong></p>
+                <p class="editable" data-key="focusAreas.confidence.observations" data-updateable="true"></p>
+            </article>
+
+            <!-- Card 2: Role Clarity -->
+            <article class="card">
+                <div class="card-title">2. Role Clarity &amp; Strategic Contribution</div>
+                <div class="card-subtitle">From operational executor to recognised strategic contributor.</div>
+                <p><strong>Current State (summary):</strong>
+                    <span class="editable" data-key="focusAreas.roleClarity.currentState" data-updateable="true"></span>
+                </p>
+                <ul>
+                    <li>Operational/performance boundary unclear.</li>
+                    <li>Strategic value not well articulated.</li>
+                    <li>Competence not translated to recognised contribution.</li>
+                </ul>
+                <p><strong>Target State:</strong></p>
+                <ul>
+                    <li>Clear written role documentation (Month 2).</li>
+                    <li>Confident articulation of strategic value.</li>
+                    <li>Recognised beyond operational execution.</li>
+                </ul>
+                <div class="metric-progress-container">
+                    <div class="metric-progress-bar">
+                        <div class="metric-progress-fill" id="fa-role-progress-fill"></div>
+                    </div>
+                    <div class="metric-progress-label" id="fa-role-progress-label"></div>
+                </div>
+                <p style="margin-top:6px;"><strong>Key Observations:</strong></p>
+                <p class="editable" data-key="focusAreas.roleClarity.observations" data-updateable="true"></p>
+            </article>
+
+            <!-- Card 3: Relationships -->
+            <article class="card">
+                <div class="card-title">3. Relationship Building &amp; Trust</div>
+                <div class="card-subtitle">Reconnecting with people-focused strengths and trust-building.</div>
+                <p><strong>Current State (summary):</strong>
+                    <span class="editable" data-key="focusAreas.relationships.currentState" data-updateable="true"></span>
+                </p>
+                <ul>
+                    <li>Historical trust concerns with senior players.</li>
+                    <li>Limited cross-departmental engagement.</li>
+                    <li>Task-focused rather than people-focused.</li>
+                </ul>
+                <p><strong>Target State:</strong></p>
+                <ul>
+                    <li>Proactive relationship development across club.</li>
+                    <li>Reconnected with people-focused strengths.</li>
+                    <li>Trust concerns addressed and shifted.</li>
+                </ul>
+                <div class="metric-progress-container">
+                    <div class="metric-progress-bar">
+                        <div class="metric-progress-fill" id="fa-rel-progress-fill"></div>
+                    </div>
+                    <div class="metric-progress-label" id="fa-rel-progress-label"></div>
+                </div>
+                <p style="margin-top:6px;"><strong>Key Observations:</strong></p>
+                <p class="editable" data-key="focusAreas.relationships.observations" data-updateable="true"></p>
+            </article>
+
+            <!-- Card 4: High-Performing Teams -->
+            <article class="card">
+                <div class="card-title">4. High-Performing Team Development</div>
+                <div class="card-subtitle">Lifting wellbeing, operations, analytics and WAFL teams.</div>
+                <p><strong>Current State (summary):</strong>
+                    <span class="editable" data-key="focusAreas.teams.currentState" data-updateable="true"></span>
+                </p>
+                <ul>
+                    <li>Teams: Wellbeing, Operations, Analytics, WAFL oversight.</li>
+                    <li>Baseline engagement to be established.</li>
+                    <li>Team functioning unclear.</li>
+                </ul>
+                <p><strong>Target State:</strong></p>
+                <ul>
+                    <li>15% minimum improvement in engagement scores.</li>
+                    <li>Demonstrably high-performing teams.</li>
+                    <li>Gavin positioned as exemplar team leader.</li>
+                </ul>
+                <div class="metric-progress-container">
+                    <div class="metric-progress-bar">
+                        <div class="metric-progress-fill" id="fa-team-progress-fill"></div>
+                    </div>
+                    <div class="metric-progress-label" id="fa-team-progress-label"></div>
+                </div>
+                <p style="margin-top:6px;"><strong>Key Observations:</strong></p>
+                <p class="editable" data-key="focusAreas.teams.observations" data-updateable="true"></p>
+            </article>
+
+            <!-- Card 5: Cultural Contribution -->
+            <article class="card">
+                <div class="card-title">5. Cultural Contribution</div>
+                <div class="card-subtitle">From “protect players” culture to high-performance accountability.</div>
+                <p><strong>Current State (summary):</strong>
+                    <span class="editable" data-key="focusAreas.culture.currentState" data-updateable="true"></span>
+                </p>
+                <ul>
+                    <li>Department at ~50% purpose alignment.</li>
+                    <li>"Protect players" culture needs shifting.</li>
+                    <li>Limited cultural influence.</li>
+                </ul>
+                <p><strong>Target State:</strong></p>
+                <ul>
+                    <li>Active contribution to culture transformation.</li>
+                    <li>Minimum two cultural initiatives led.</li>
+                    <li>Shift to high-performance accountability culture.</li>
+                </ul>
+                <div class="metric-progress-container">
+                    <div class="metric-progress-bar">
+                        <div class="metric-progress-fill" id="fa-culture-progress-fill"></div>
+                    </div>
+                    <div class="metric-progress-label" id="fa-culture-progress-label"></div>
+                </div>
+                <p style="margin-top:6px;"><strong>Key Observations:</strong></p>
+                <p class="editable" data-key="focusAreas.culture.observations" data-updateable="true"></p>
+            </article>
+        </div>
+    </section>
+
+    <!-- SECTION 3: STAKEHOLDER MAP -->
+    <section id="stakeholder-map">
+        <div class="section-header">
+            <h2>Stakeholder Map</h2>
+            <div class="section-subtitle">Primary and secondary stakeholders, relationship quality and expectations.</div>
+        </div>
+
+        <div class="grid-3">
+            <!-- John -->
+            <article class="card">
+                <div class="card-title">Primary – John Worsfold</div>
+                <div class="card-subtitle">Head of Football (Direct Manager)</div>
+                <p>
+                    <strong>Relationship Quality:</strong>
+                    <span class="status-dot" id="stake-john-status-dot"></span>
+                    <span class="editable" data-key="stakeholders.john.relationshipQuality" data-updateable="true"></span>
+                </p>
+                <p><strong>Communication Frequency:</strong> Bi-monthly coaching sessions + informal.</p>
+                <p><strong>Key Expectations:</strong> Dependability, reduced approval-seeking, operational excellence.</p>
+                <p><strong>Current Dynamics:</strong>
+                    <span class="editable" data-key="stakeholders.john.currentDynamics" data-updateable="true"></span>
+                </p>
+                <p><strong>Initial Notes:</strong> <em>"Very dependable" but often "looking for directions", approval-seeking pattern.</em></p>
+            </article>
+
+            <!-- Don -->
+            <article class="card">
+                <div class="card-title">Primary – Don Pyke</div>
+                <div class="card-subtitle">CEO</div>
+                <p>
+                    <strong>Relationship Quality:</strong>
+                    <span class="status-dot" id="stake-don-status-dot"></span>
+                    <span class="editable" data-key="stakeholders.don.relationshipQuality" data-updateable="true"></span>
+                </p>
+                <p><strong>Communication Frequency:</strong> Monthly coaching sessions.</p>
+                <p><strong>Key Expectations:</strong> "Own the space", authenticity, cultural transformation.</p>
+                <p><strong>Current Dynamics:</strong>
+                    <span class="editable" data-key="stakeholders.don.currentDynamics" data-updateable="true"></span>
+                </p>
+                <p><strong>Initial Notes:</strong> Wants shift from 7/10 to 3/10 decisions needing approval; backing Gavin to step in.</p>
+            </article>
+
+            <!-- Adam -->
+            <article class="card">
+                <div class="card-title">Primary – Adam McQualter</div>
+                <div class="card-subtitle">Senior Coach</div>
+                <p>
+                    <strong>Relationship Quality:</strong>
+                    <span class="status-dot" id="stake-adam-status-dot"></span>
+                    <span class="editable" data-key="stakeholders.adam.relationshipQuality" data-updateable="true"></span>
+                </p>
+                <p><strong>Communication Frequency:</strong> Leadership team sessions.</p>
+                <p><strong>Key Expectations:</strong> Smooth operations, collaborative partnership, clarity of who owns what.</p>
+                <p><strong>Current Dynamics:</strong>
+                    <span class="editable" data-key="stakeholders.adam.currentDynamics" data-updateable="true"></span>
+                </p>
+            </article>
+        </div>
+
+        <div class="grid-2" style="margin-top:12px;">
+            <article class="card">
+                <div class="card-title">Secondary Stakeholders</div>
+                <ul>
+                    <li><strong>Direct Report Teams:</strong> Wellbeing, Operations, Analytics, WAFL.</li>
+                    <li><strong>Senior Players</strong></li>
+                    <li><strong>Football Department Staff</strong></li>
+                    <li><strong>Cross-Departmental Leaders</strong></li>
+                </ul>
+                <p><strong>Notes (Teams & Staff):</strong></p>
+                <p class="editable" data-key="stakeholders.secondary.teamsNotes" data-updateable="true"></p>
+            </article>
+            <article class="card">
+                <div class="card-title">Stakeholder Themes</div>
+                <p class="editable" data-key="stakeholders.secondary.themes" data-updateable="true">
+                </p>
+            </article>
+        </div>
+    </section>
+
+    <!-- SECTION 4: COACHING JOURNEY TIMELINE -->
+    <section id="timeline">
+        <div class="section-header">
+            <h2>Coaching Journey Timeline</h2>
+            <div class="section-subtitle">Four stages from foundation building through consolidation.</div>
+        </div>
+        <div class="stage-grid">
+            <!-- Stage 1 -->
+            <article class="card stage-card collapsible">
+                <div class="collapsible-header">
+                    <span>Stage 1: Foundation Building (Months 1–3) [Nov–Jan]</span>
+                    <span class="stage-status-pill">
+                        Status:
+                        <span class="editable" data-key="timeline.stage1.status" data-updateable="true"></span>
+                    </span>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div class="collapsible-content">
+                    <p><strong>Key Activities:</strong></p>
+                    <ul>
+                        <li>Role clarity documentation (Target: End Month 2).</li>
+                        <li>Baseline assessment (360, team survey, confidence).</li>
+                        <li>Psychological safety establishment.</li>
+                        <li>Competence recognition work.</li>
+                    </ul>
+                    <p><strong>Milestones:</strong></p>
+                    <ul class="milestones">
+                        <li>☐ Role clarity document approved.</li>
+                        <li>☐ Baseline 360-degree feedback completed.</li>
+                        <li>☐ Team engagement survey baseline.</li>
+                        <li>☐ Strong coaching relationship established.</li>
+                    </ul>
+                    <p><strong>Current Notes:</strong></p>
+                    <p class="editable" data-key="timeline.stage1.notes" data-updateable="true"></p>
+                </div>
+            </article>
+
+            <!-- Stage 2 -->
+            <article class="card stage-card collapsible">
+                <div class="collapsible-header">
+                    <span>Stage 2: Confidence Building (Months 4–7) [Feb–May]</span>
+                    <span class="stage-status-pill">
+                        Status:
+                        <span class="editable" data-key="timeline.stage2.status" data-updateable="true"></span>
+                    </span>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div class="collapsible-content">
+                    <p><strong>Key Activities:</strong></p>
+                    <ul>
+                        <li>Reduce approval-seeking to 3/10 decisions.</li>
+                        <li>Leadership team off-site (Month 5).</li>
+                        <li>Team development sessions (Months 3, 7).</li>
+                        <li>People-focused leadership reconnection.</li>
+                    </ul>
+                    <p><strong>Milestones:</strong></p>
+                    <ul class="milestones">
+                        <li>☐ Mid-point 360-degree feedback.</li>
+                        <li>☐ Decision-making pattern shift observable.</li>
+                        <li>☐ Team engagement 15% improvement.</li>
+                        <li>☐ Leadership team off-site completed.</li>
+                    </ul>
+                    <p><strong>Current Notes:</strong></p>
+                    <p class="editable" data-key="timeline.stage2.notes" data-updateable="true"></p>
+                </div>
+            </article>
+
+            <!-- Stage 3 -->
+            <article class="card stage-card collapsible">
+                <div class="collapsible-header">
+                    <span>Stage 3: Strategic Contribution (Months 8–10) [Jun–Aug]</span>
+                    <span class="stage-status-pill">
+                        Status:
+                        <span class="editable" data-key="timeline.stage3.status" data-updateable="true"></span>
+                    </span>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div class="collapsible-content">
+                    <p><strong>Key Activities:</strong></p>
+                    <ul>
+                        <li>Strategic value articulation.</li>
+                        <li>Cultural initiatives (minimum 2).</li>
+                        <li>Innovation process development.</li>
+                        <li>Leadership team check-in (Month 9).</li>
+                    </ul>
+                    <p><strong>Milestones:</strong></p>
+                    <ul class="milestones">
+                        <li>☐ Strategic contribution clearly articulated.</li>
+                        <li>☐ Two cultural initiatives led.</li>
+                        <li>☐ High-performing team characteristics evident.</li>
+                        <li>☐ Innovation process established.</li>
+                    </ul>
+                    <p><strong>Current Notes:</strong></p>
+                    <p class="editable" data-key="timeline.stage3.notes" data-updateable="true"></p>
+                </div>
+            </article>
+
+            <!-- Stage 4 -->
+            <article class="card stage-card collapsible">
+                <div class="collapsible-header">
+                    <span>Stage 4: Consolidation (Month 11) [Sep–Oct]</span>
+                    <span class="stage-status-pill">
+                        Status:
+                        <span class="editable" data-key="timeline.stage4.status" data-updateable="true"></span>
+                    </span>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div class="collapsible-content">
+                    <p><strong>Key Activities:</strong></p>
+                    <ul>
+                        <li>Final assessment (360, team survey, all metrics).</li>
+                        <li>Independent development capability.</li>
+                        <li>Sustainability planning.</li>
+                        <li>Project evaluation.</li>
+                    </ul>
+                    <p><strong>Milestones:</strong></p>
+                    <ul class="milestones">
+                        <li>☐ Final 360-degree feedback completed.</li>
+                        <li>☐ All success metrics achieved.</li>
+                        <li>☐ Personal development plan established.</li>
+                        <li>☐ Project evaluation report delivered.</li>
+                    </ul>
+                    <p><strong>Current Notes:</strong></p>
+                    <p class="editable" data-key="timeline.stage4.notes" data-updateable="true"></p>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <!-- SECTION 5: SUCCESS METRICS DASHBOARD -->
+    <section id="metrics">
+        <div class="section-header">
+            <h2>Success Metrics Dashboard</h2>
+            <div class="section-subtitle">Individual, team and organisational indicators with visual progress.</div>
+        </div>
+
+        <h3>Individual Level</h3>
+        <div class="metrics-grid">
+            <!-- Metric 1: Confidence & Assertiveness -->
+            <article class="metric-card"
+                     data-metric-id="confidenceScore"
+                     data-baseline-key="metrics.confidenceScore.baseline"
+                     data-current-key="metrics.confidenceScore.current"
+                     data-target-key="metrics.confidenceScore.target">
+                <div class="metric-title">Confidence &amp; Assertiveness</div>
+                <div class="metric-meta">Monthly self-assessment + 360 feedback.</div>
+                <div class="metric-body-row">
+                    Baseline:
+                    <span class="editable numeric" data-key="metrics.confidenceScore.baseline" data-updateable="true"></span>/10
+                </div>
+                <div class="metric-body-row">
+                    Current:
+                    <span class="editable numeric" data-key="metrics.confidenceScore.current" data-updateable="true"></span>/10
+                </div>
+                <div class="metric-body-row">
+                    Target:
+                    <span class="editable numeric" data-key="metrics.confidenceScore.target" data-updateable="true"></span>/10
+                    (min +2 points)
+                </div>
+                <div class="metric-progress-container">
+                    <div class="metric-progress-bar">
+                        <div class="metric-progress-fill"></div>
+                    </div>
+                    <div class="metric-progress-label"></div>
+                </div>
+                <div class="metric-meta">
+                    Last Updated:
+                    <span class="editable" data-key="metrics.confidenceScore.lastUpdated" data-updateable="true"></span>
+                </div>
+            </article>
+
+            <!-- Metric 2: Independent Decision-Making -->
+            <article class="metric-card">
+                <div class="metric-title">Independent Decision-Making</div>
+                <div class="metric-meta">Self-tracked ratio of decisions requiring approval.</div>
+                <div class="metric-body-row">
+                    Baseline: 7/10 decisions require approval.
+                </div>
+                <div class="metric-body-row">
+                    Current:
+                    <span class="editable numeric" data-key="metrics.decisionIndependence.current" data-updateable="true"></span>/10
+                    require approval.
+                </div>
+                <div class="metric-body-row">
+                    Target: 3/10 decisions require approval.
+                </div>
+                <div class="metric-body-row">
+                    Indicator:
+                    <span id="decision-indicator-pill" class="status-pill"></span>
+                </div>
+                <div class="metric-meta">
+                    Last Updated:
+                    <span class="editable" data-key="metrics.decisionIndependence.lastUpdated" data-updateable="true"></span>
+                </div>
+            </article>
+
+            <!-- Metric 3: Role Clarity -->
+            <article class="metric-card">
+                <div class="metric-title">Role Clarity</div>
+                <div class="metric-meta">Clarity, documentation and stakeholder alignment.</div>
+                <div class="metric-body-row">
+                    Status:
+                    <span class="editable" data-key="metrics.roleClarity.status" data-updateable="true"></span>
+                </div>
+                <div class="metric-body-row">
+                    Documentation:
+                    <span class="editable" data-key="metrics.roleClarity.documentation" data-updateable="true"></span>
+                </div>
+                <div class="metric-body-row">
+                    Stakeholder Alignment:
+                    <span class="editable" data-key="metrics.roleClarity.alignment" data-updateable="true"></span>
+                </div>
+                <div class="metric-meta">
+                    Last Updated:
+                    <span class="editable" data-key="metrics.roleClarity.lastUpdated" data-updateable="true"></span>
+                </div>
+            </article>
+        </div>
+
+        <h3 style="margin-top:18px;">Team Level</h3>
+        <div class="metrics-grid">
+            <!-- Metric 4: Team Engagement -->
+            <article class="metric-card"
+                     data-metric-id="teamEngagement"
+                     data-baseline-key="metrics.teamEngagement.baseline"
+                     data-current-key="metrics.teamEngagement.current"
+                     data-target-key="metrics.teamEngagement.target">
+                <div class="metric-title">Team Engagement</div>
+                <div class="metric-meta">Survey – Months 3, 7, 11 (target +15%).</div>
+                <div class="metric-body-row">
+                    Baseline:
+                    <span class="editable numeric" data-key="metrics.teamEngagement.baseline" data-updateable="true"></span>
+                </div>
+                <div class="metric-body-row">
+                    Current:
+                    <span class="editable numeric" data-key="metrics.teamEngagement.current" data-updateable="true"></span>
+                </div>
+                <div class="metric-body-row">
+                    Target:
+                    <span class="editable numeric" data-key="metrics.teamEngagement.target" data-updateable="true"></span>
+                </div>
+                <div class="metric-progress-container">
+                    <div class="metric-progress-bar">
+                        <div class="metric-progress-fill"></div>
+                    </div>
+                    <div class="metric-progress-label"></div>
+                </div>
+                <div class="metric-meta">
+                    Last Updated:
+                    <span class="editable" data-key="metrics.teamEngagement.lastUpdated" data-updateable="true"></span>
+                </div>
+            </article>
+
+            <!-- Metric 5: Team Performance -->
+            <article class="metric-card">
+                <div class="metric-title">Team Performance</div>
+                <div class="metric-meta">Operational delivery and AFL compliance.</div>
+                <div class="metric-body-row">
+                    AFL Compliance:
+                    <span class="editable" data-key="metrics.teamPerformance.aflCompliance" data-updateable="true"></span>
+                </div>
+                <div class="metric-body-row">
+                    Programme Delivery:
+                    <span class="editable" data-key="metrics.teamPerformance.programDelivery" data-updateable="true"></span>
+                </div>
+                <div class="metric-body-row">
+                    Operational Metrics:
+                    <span class="editable" data-key="metrics.teamPerformance.operational" data-updateable="true"></span>
+                </div>
+                <div class="metric-meta">
+                    Last Updated:
+                    <span class="editable" data-key="metrics.teamPerformance.lastUpdated" data-updateable="true"></span>
+                </div>
+            </article>
+        </div>
+
+        <h3 style="margin-top:18px;">Organisational Level</h3>
+        <div class="metrics-grid">
+            <!-- Metric 6: AFL Compliance -->
+            <article class="metric-card">
+                <div class="metric-title">AFL Compliance</div>
+                <div class="metric-meta">Target: zero fines.</div>
+                <div class="metric-body-row">
+                    Current Status:
+                    <span id="afl-compliance-dot" class="status-dot"></span>
+                    <span class="editable" data-key="metrics.aflCompliance.status" data-updateable="true"></span>
+                </div>
+                <div class="metric-meta">
+                    Last Updated:
+                    <span class="editable" data-key="metrics.aflCompliance.lastUpdated" data-updateable="true"></span>
+                </div>
+            </article>
+
+            <!-- Metric 7: AFLPA Survey -->
+            <article class="metric-card"
+                     data-metric-id="aflpaSurvey"
+                     data-baseline-key="metrics.aflpaSurvey.baseline"
+                     data-current-key="metrics.aflpaSurvey.current"
+                     data-target-key="metrics.aflpaSurvey.target">
+                <div class="metric-title">AFLPA Survey</div>
+                <div class="metric-meta">Year-on-year improvement in player perception.</div>
+                <div class="metric-body-row">
+                    Baseline:
+                    <span class="editable numeric" data-key="metrics.aflpaSurvey.baseline" data-updateable="true"></span>
+                </div>
+                <div class="metric-body-row">
+                    Current:
+                    <span class="editable numeric" data-key="metrics.aflpaSurvey.current" data-updateable="true"></span>
+                </div>
+                <div class="metric-body-row">
+                    Target:
+                    <span class="editable numeric" data-key="metrics.aflpaSurvey.target" data-updateable="true"></span>
+                </div>
+                <div class="metric-progress-container">
+                    <div class="metric-progress-bar">
+                        <div class="metric-progress-fill"></div>
+                    </div>
+                    <div class="metric-progress-label"></div>
+                </div>
+                <div class="metric-meta">
+                    Last Updated:
+                    <span class="editable" data-key="metrics.aflpaSurvey.lastUpdated" data-updateable="true"></span>
+                </div>
+            </article>
+
+            <!-- Metric 8: Staff Satisfaction -->
+            <article class="metric-card"
+                     data-metric-id="staffSatisfaction"
+                     data-baseline-key="metrics.staffSatisfaction.baseline"
+                     data-current-key="metrics.staffSatisfaction.current"
+                     data-target-key="metrics.staffSatisfaction.target">
+                <div class="metric-title">Staff Satisfaction</div>
+                <div class="metric-meta">Overall football staff sentiment and experience.</div>
+                <div class="metric-body-row">
+                    Baseline:
+                    <span class="editable numeric" data-key="metrics.staffSatisfaction.baseline" data-updateable="true"></span>
+                </div>
+                <div class="metric-body-row">
+                    Current:
+                    <span class="editable numeric" data-key="metrics.staffSatisfaction.current" data-updateable="true"></span>
+                </div>
+                <div class="metric-body-row">
+                    Target:
+                    <span class="editable numeric" data-key="metrics.staffSatisfaction.target" data-updateable="true"></span>
+                </div>
+                <div class="metric-progress-container">
+                    <div class="metric-progress-bar">
+                        <div class="metric-progress-fill"></div>
+                    </div>
+                    <div class="metric-progress-label"></div>
+                </div>
+                <div class="metric-meta">
+                    Last Updated:
+                    <span class="editable" data-key="metrics.staffSatisfaction.lastUpdated" data-updateable="true"></span>
+                </div>
+            </article>
+
+            <!-- Metric 9: Strategic Recognition -->
+            <article class="metric-card">
+                <div class="metric-title">Strategic Recognition</div>
+                <div class="metric-meta">Evidence of Gavin being consulted on strategic matters.</div>
+                <div class="metric-body-row">
+                    Consultation on strategic matters (examples/count):
+                    <span class="editable" data-key="metrics.strategicRecognition.consultation" data-updateable="true"></span>
+                </div>
+                <div class="metric-body-row">
+                    Stakeholder perception shift (360 summary):
+                    <span class="editable" data-key="metrics.strategicRecognition.perception" data-updateable="true"></span>
+                </div>
+                <div class="metric-meta">
+                    Last Updated:
+                    <span class="editable" data-key="metrics.strategicRecognition.lastUpdated" data-updateable="true"></span>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <!-- SECTION 6: KEY INSIGHTS & PATTERNS -->
+    <section id="insights">
+        <div class="section-header">
+            <h2>Key Insights &amp; Patterns</h2>
+            <div class="section-subtitle">Chronological breakthroughs, challenges and coaching adjustments.</div>
+        </div>
+        <div class="chips-row">
